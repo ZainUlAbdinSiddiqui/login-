@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modern OLX Clone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset & base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+    }
+    .container {
+      width: 90%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    /* Header */
+    header {
+      background-color: #004080;
+      padding: 15px 0;
+      color: white;
+    }
+    .header-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      margin: 0;
+      font-weight: 600;
+      font-size: 1.8rem;
+      flex: 1;
+    }
+    header input[type="search"] {
+      flex: 2;
+      padding: 10px 15px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    header input[type="search"]:focus {
+      outline: none;
+      box-shadow: 0 0 8px #66aaff;
+    }
+    .btn-primary {
+      background-color: #ff6600;
+      border: none;
+      padding: 12px 25px;
+      color: white;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .btn-primary:hover {
+      background-color: #e65c00;
+    }
+    main {
+      padding: 30px 0;
+    }
+    /* Product List */
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+      gap: 25px;
+    }
+    .product-card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+    .product-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 15px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-info h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.2rem;
+    }
+    .product-info p {
+      font-size: 0.9rem;
+      color: #555;
+      flex-grow: 1;
+    }
+    .product-price {
+      font-weight: 700;
+      color: #ff6600;
+      margin-top: 12px;
+      font-size: 1.1rem;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 450px;
+      width: 100%;
+      padding: 30px 25px;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    .close {
+      position: absolute;
+      right: 18px;
+      top: 15px;
+      font-size: 28px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #aaa;
+      transition: color 0.3s ease;
+    }
+    .close:hover {
+      color: #000;
+    }
+    form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+    }
+    form input, form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    form input:focus, form textarea:focus {
+      outline: none;
+      border-color: #004080;
+    }
+    .full-width {
+      width: 100%;
+      margin-top: 25px;
+    }
+    /* Responsive */
+    @media (max-width: 600px) {
+      .header-container {
+        flex-direction: column;
+      }
+      header input[type="search"] {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container header-container">
+    <h1 class="logo">OLX Clone</h1>
+    <input type="search" id="searchInput" placeholder="Search products..." />
+    <button id="postAdBtn" class="btn-primary">Post Your Ad</button>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <section id="productList" class="product-list"></section>
+  </div>
+</main>
+
+<!-- Modal -->
+<div id="postAdModal" class="modal">
+  <div class="modal-content">
+    <span id="closeModal" class="close">&times;</span>
+    <h2>Post New Ad</h2>
+    <form id="postAdForm">
+      <label for="productName">Product Name</label>
+      <input type="text" id="productName" required placeholder="E.g. Used Laptop" />
+
+      <label for="productPrice">Price ($)</label>
+      <input type="number" id="productPrice" required placeholder="E.g. 200" min="1" />
+
+      <label for="productImage">Upload Image</label>
+      <input type="file" id="productImage" accept="image/*" required />
+
+      <label for="productDesc">Description</label>
+      <textarea id="productDesc" required rows="4" placeholder="Describe your product"></textarea>
+
+      <button type="submit" class="btn-primary full-width">Post Ad</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Load products from localStorage or use default
+  let products = JSON.parse(localStorage.getItem('products')) || [
+    {
+      id: 1,
+      name: 'Used Mobile Phone',
+      price: 120,
+      image: 'https://via.placeholder.com/400x300?text=Mobile+Phone',
+      description: 'Good condition smartphone, 2 years old.',
+    },
+    {
+      id: 2,
+      name: 'Mountain Bike',
+      price: 300,
+      image: 'https://via.placeholder.com/400x300?text=Mountain+Bike',
+      description: 'Almost new mountain bike for off-road adventures.',
+    },
+    {
+      id: 3,
+      name: 'Used Car',
+      price: 5000,
+      image: 'https://via.placeholder.com/400x300?text=Used+Car',
+      description: 'Well maintained used car with low mileage.',
+    },
+  ];
+
+  // DOM references
+  const productList = document.getElementById('productList');
+  const postAdBtn = document.getElementById('postAdBtn');
+  const postAdModal = document.getElementById('postAdModal');
+  const closeModal = document.getElementById('closeModal');
+  const postAdForm = document.getElementById('postAdForm');
+  const searchInput = document.getElementById('searchInput');
+
+  // Display products function
+  function displayProducts(items) {
+    productList.innerHTML = '';
+    if (items.length === 0) {
+      productList.innerHTML = '<p>No products found.</p>';
+      return;
+    }
+    items.forEach(product => {
+      const card = document.createElement('div');
+      card.classList.add('product-card');
+
+      card.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" />
+        <div class="product-info">
+          <h3>${product.name}</h3>
+          <p>${product.description}</p>
+          <div class="product-price">$${product.price.toFixed(2)}</div>
+        </div>
+      `;
+
+      productList.appendChild(card);
+    });
+  }
+
+  // Show modal
+  postAdBtn.addEventListener('click', () => {
+    postAdModal.style.display = 'flex';
+  });
+
+  // Close modal
+  closeModal.addEventListener('click', () => {
+    postAdModal.style.display = 'none';
+  });
+
+  // Close modal when clicking outside modal content
+  window.addEventListener('click', e => {
+    if (e.target === postAdModal) {
+      postAdModal.style.display = 'none';
+    }
+  });
+
+  // Handle new ad submission
+  postAdForm.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const name = document.getElementById('productName').value.trim();
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const imageInput = document.getElementById('productImage');
+    const description = document.getElementById('productDesc').value.trim();
+
+    if (!name || !price || !description || imageInput.files.length === 0) {
+      alert('Please fill out all fields and upload an image.');
+      return;
+    }
+
+    const file = imageInput.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+      const imageUrl = event.target.result;
+
+      const newProduct = {
+        id: products.length + 1,
+        name,
+        price,
+        image: imageUrl,
+        description,
+      };
+
+      products.unshift(newProduct);
+      localStorage.setItem('products', JSON.stringify(products)); // Save updated products
+      displayProducts(products);
+
+      postAdForm.reset();
+      postAdModal.style.display = 'none';
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // Search products live
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    const filtered = products.filter(p =>
+      p.name.toLowerCase().includes(query) ||
+      p.description.toLowerCase().includes(query)
+    );
+    displayProducts(filtered);
+  });
+
+  // Initial display
+  displayProducts(products);
+</script>
+
+</body>
+</html>
